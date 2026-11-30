@@ -38,11 +38,35 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  context: Record<string, unknown> = {},
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, context }),
   })
+  return await response.json()
+}
+
+export type TraceQuery = {
+  targetPoint: string
+  targetTime: string
+  page?: number
+  size?: number
+}
+
+/** 按实际回算覆盖区与目标时刻检索已验证回算情景（发布时间不参与命中）。 */
+export async function traceCandidates(query: TraceQuery): Promise<PageResult> {
+  const params = new URLSearchParams({
+    target_point: query.targetPoint,
+    target_time: query.targetTime,
+    page: String(query.page ?? 1),
+    size: String(query.size ?? 20),
+  })
+  const response = await request(`/api/tracing/candidates?${params}`)
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null)
+    throw new Error(detail?.detail ?? '溯源候选检索失败')
+  }
   return await response.json()
 }
 

@@ -29,3 +29,5 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 领域动作附带的业务上下文（如领用情景 id、更正后的覆盖点、目标点位/时刻）。
+    context: dict[str, Any] = Field(default_factory=dict)

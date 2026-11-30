@@ -32,7 +32,6 @@ SERVICES: dict[str, BaseModuleService] = {
     "meteorological_obs": MeteorologicalObsService(),
     "current_measure": CurrentMeasureService(),
     "biodiversity_index": BiodiversityIndexService(),
-    "pollution_source": PollutionSourceService(),
     "habitat_map": HabitatMapService(),
     "equipment_deploy": EquipmentDeployService(),
     "data_calibration": DataCalibrationService(),
@@ -41,6 +40,10 @@ SERVICES: dict[str, BaseModuleService] = {
     "assessment_report": AssessmentReportService(),
     "cooperation_unit": CooperationUnitService(),
 }
+# 污染源排查依赖模型模拟的已验证回算情景，显式注入便于回查与测试替换。
+SERVICES["pollution_source"] = PollutionSourceService(
+    SERVICES["model_simulation"],  # type: ignore[arg-type]
+)
 
 
 def service_for(module: str) -> BaseModuleService | None:

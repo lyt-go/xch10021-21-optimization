@@ -26,6 +26,27 @@ class Store:
                     for name, rows in SEED_ROWS.items()
                 ],
             )
+            self._migrate_domain_fields(db)
+
+    @staticmethod
+    def _migrate_domain_fields(db) -> None:
+        """旧库缺少溯源领域字段时，用最新种子重建受影响模块（演示库无用户长期数据）。"""
+        required = {
+            "model_simulation": "覆盖点位",
+            "pollution_source": "目标点位",
+        }
+        for module, field in required.items():
+            row = db.execute(
+                "SELECT records FROM modules WHERE name=?", (module,)
+            ).fetchone()
+            if row is None:
+                continue
+            records = json.loads(row[0])
+            if records and field not in records[0]:
+                db.execute(
+                    "UPDATE modules SET records=? WHERE name=?",
+                    (json.dumps(SEED_ROWS[module], ensure_ascii=False), module),
+                )
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
